@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reliant Inspection Log Book</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/reliant-logo.png" alt="Reliant logo" />
+      <div class="brand-subtitle">— INSPECTION LOG BOOK</div>
+    </div>
+    <button class="nav active" data-view="dashboard">Dashboard</button>
+    <button class="nav" data-view="inspections">Inspection Log</button>
+    <button class="nav" data-view="calendar">Calendar</button>
+    <button class="nav" data-view="weekly">Weekly Report</button>
+    <button class="nav" data-view="agencies">Agency Logs</button>
+    <button class="nav" data-view="inspectors">Inspectors</button>
+    <button class="nav" data-view="settings">Settings</button>
+    <div class="side-note">Inspection-only app. Data saves locally on this computer/browser.</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><h2 id="pageTitle">Dashboard</h2><p id="pageSubtitle">Quick look at inspection activity.</p></div>
+      <div class="top-actions">
+        <span id="saveIndicator" class="save-indicator">✓ Saved</span>
+        <button id="addBtn">+ Add Inspection</button>
+        <button id="exportBtn" class="secondary">Export Backup</button>
+        <label class="import-label secondary">Import Backup<input id="importFile" type="file" accept="application/json" hidden></label>
+      </div>
+    </header>
+
+    <section id="dashboard" class="view active">
+      <div class="cards">
+        <div class="card"><span>Total Inspections</span><strong id="kpiTotal">0</strong></div>
+        <div class="card"><span>Scheduled This Week</span><strong id="kpiWeek">0</strong></div>
+        <div class="card"><span>Passed</span><strong id="kpiPassed">0</strong></div>
+        <div class="card"><span>Open / Waiting</span><strong id="kpiOpen">0</strong></div>
+      </div>
+      <div class="panel"><h3>Agency Summary</h3><div id="agencySummary"></div></div>
+    </section>
+
+    <section id="inspections" class="view">
+      <div class="filters">
+        <input id="searchInput" placeholder="Search permit, job, type, inspector..." />
+        <select id="agencyFilter"><option value="">All agencies</option></select>
+        <select id="statusFilter"><option value="">All statuses</option></select>
+        <input id="dateFilter" type="date" title="Scheduled date" />
+      </div>
+      <div class="table-wrap"><table id="inspectionTable"><thead><tr><th>Agency</th><th>Permit</th><th>Job Name</th><th>Request Date</th><th>Inspection Type</th><th>Scheduled Date</th><th>Time</th><th>Inspector</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="calendar" class="view">
+      <div class="panel calendar-panel">
+        <div class="calendar-head"><button id="prevMonth" class="secondary">‹</button><h3 id="calendarTitle"></h3><button id="nextMonth" class="secondary">›</button></div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+    </section>
+
+    <section id="weekly" class="view">
+      <div class="panel report-panel">
+        <div class="report-head"><div><h3>Weekly Report</h3><p id="weekRange"></p></div><div><input id="weekStart" type="date"><button id="printReport" class="secondary">Print Report</button></div></div>
+        <div id="weeklyReport"></div>
+      </div>
+    </section>
+
+    <section id="agencies" class="view">
+      <div class="agency-tools">
+        <select id="agencyLogFilter"><option value="">All agency logs</option></select>
+        <button id="printAgencyLogs" class="secondary">Print Agency Log Sheets</button>
+      </div>
+      <div id="agencyCards" class="agency-grid"></div>
+    </section>
+
+    <section id="inspectors" class="view">
+      <div class="panel inspector-panel">
+        <div class="section-head"><div><h3>Inspector Contacts</h3><p>Add inspector contacts by agency. These names will also appear while adding inspections.</p></div><button id="addInspectorBtn">+ Add Inspector</button></div>
+        <div class="filters inspector-filters">
+          <input id="inspectorSearch" placeholder="Search inspector, agency, phone..." />
+          <select id="inspectorAgencyFilter"><option value="">All agencies</option></select>
+        </div>
+        <div class="table-wrap"><table id="inspectorTable"><thead><tr><th>Agency</th><th>Inspector Name</th><th>Phone Number</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="settings" class="view">
+      <div class="panel settings-panel">
+        <h3>Settings</h3>
+        <label class="check"><input id="darkToggle" type="checkbox"> Dark mode</label>
+        <label>Inspection Types<textarea id="typeList" rows="9"></textarea></label>
+        <label>Status Options<textarea id="statusList" rows="6"></textarea></label>
+        <button id="saveSettings">Save Settings</button>
+        <button id="resetData" class="danger">Reset to Original Workbook Data</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modalOverlay" class="modal-overlay" hidden>
+    <form id="inspectionForm" class="modal">
+      <div class="modal-head"><h3 id="modalTitle">Add Inspection</h3><button type="button" id="closeModal" class="icon-btn">×</button></div>
+      <input type="hidden" id="editId" />
+      <div class="form-grid">
+        <label>Agency<select id="formAgency" required></select></label>
+        <label>Permit<input id="formPermit" /></label>
+        <label>Job Name<input id="formJob" required /></label>
+        <label>Request Date<input id="formRequest" type="date" /></label>
+        <label>Type of Inspection<input id="formType" list="typesList" /></label>
+        <label>Scheduled Date<input id="formScheduled" type="date" /></label>
+        <label>Time<input id="formTime" placeholder="AM, PM, 7:30, etc." /></label>
+        <label>Inspector<input id="formInspector" list="inspectorsList" /></label>
+        <label>Status<select id="formStatus"></select></label>
+      </div>
+      <datalist id="typesList"></datalist>
+      <datalist id="inspectorsList"></datalist>
+      <div class="modal-actions"><button type="button" id="deleteInspection" class="danger ghost">Delete</button><span></span><button type="button" id="cancelModal" class="secondary">Cancel</button><button type="submit">Save Inspection</button></div>
+    </form>
+  </div>
+
+  <div id="inspectorModalOverlay" class="modal-overlay" hidden>
+    <form id="inspectorForm" class="modal small-modal">
+      <div class="modal-head"><h3 id="inspectorModalTitle">Add Inspector</h3><button type="button" id="closeInspectorModal" class="icon-btn">×</button></div>
+      <input type="hidden" id="editInspectorId" />
+      <div class="form-grid inspector-form-grid">
+        <label>Agency<select id="inspectorAgency" required></select></label>
+        <label>Inspector Name<input id="inspectorName" required /></label>
+        <label>Phone Number<input id="inspectorPhone" placeholder="702-000-0000" /></label>
+      </div>
+      <div class="modal-actions"><button type="button" id="deleteInspector" class="danger ghost">Delete</button><span></span><button type="button" id="cancelInspectorModal" class="secondary">Cancel</button><button type="submit">Save Inspector</button></div>
+    </form>
+  </div>
+
+  <script src="src/seedData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
